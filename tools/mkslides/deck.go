@@ -41,6 +41,7 @@ type chapter struct {
 	Part, Title string
 	URL         string // the chapter on the site
 	Edition     string // « Go 1.27 »
+	Mention     string // copyright et licence, sur la diapositive de titre (vide : rien)
 }
 
 // slide is one slide: a title, a subtitle and Markdown content.
@@ -57,7 +58,7 @@ func deck(ch chapter, md string) string {
 	var slides []slide
 
 	slides = append(slides, slide{class: "titre", title: ch.Title, subtitle: ch.Part,
-		body: []string{"Golang Demystified · Édition " + ch.Edition}})
+		body: titre(ch.Edition, ch.Mention)})
 
 	// The introduction: what comes before the first section.
 	first := len(blocks)
@@ -411,6 +412,7 @@ type rubrique struct {
 	Title    string
 	URL      string
 	Edition  string
+	Mention  string // copyright et licence, sur la diapositive de titre
 	Intro    string // Markdown of the rubrique's index page
 	Chapters []rubriqueChapter
 }
@@ -425,9 +427,9 @@ type rubriqueChapter struct {
 // for each chapter a divider slide and up to two key slides. Short enough to
 // be presented, it complements the detailed deck of each chapter.
 func rubriqueDeck(r rubrique) string {
-	ch := chapter{Part: content.Romain(r.Number) + " - " + r.Title, Title: r.Title, URL: r.URL, Edition: r.Edition}
+	ch := chapter{Part: content.Romain(r.Number) + " - " + r.Title, Title: r.Title, URL: r.URL, Edition: r.Edition, Mention: r.Mention}
 	slides := []slide{{class: "titre", title: r.Title, subtitle: "Rubrique " + content.Romain(r.Number),
-		body: []string{"Golang Demystified · Édition " + r.Edition}}}
+		body: titre(r.Edition, r.Mention)}}
 	slides = append(slides, summarize("En bref", "", parse(r.Intro))...)
 
 	var outline []string
@@ -614,4 +616,14 @@ func chunkTable(rows []string, size, max int) [][]string {
 		body = body[n:]
 	}
 	return out
+}
+
+// titre is the body of a title slide: the edition, then the copyright and
+// licence notice when there is one.
+func titre(edition, mention string) []string {
+	body := []string{"Golang Demystified · Édition " + edition}
+	if mention != "" {
+		body = append(body, "<small>"+mention+"</small>")
+	}
+	return body
 }

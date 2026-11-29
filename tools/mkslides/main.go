@@ -25,13 +25,14 @@ func main() {
 	out := flag.String("out", "slides/build/md", "répertoire des diapositives Markdown à produire")
 	site := flag.String("site", "https://laurentpoirierfr.github.io/golang-demystified/", "adresse du site")
 	edition := flag.String("edition", "Go 1.27", "édition du livre")
+	mention := flag.String("mention", "", "copyright et licence, sur chaque diapositive de titre et la page d'index")
 	flag.Parse()
 
 	root, err := content.LoadSection(*docs)
 	if err != nil {
 		log.Fatal(err)
 	}
-	n, err := write(root, *docs, *out, *site, *edition)
+	n, err := write(root, *docs, *out, *site, *edition, *mention)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -50,7 +51,7 @@ type part struct {
 	Entries []entry
 }
 
-func write(root *content.Node, docs, out, site, edition string) (int, error) {
+func write(root *content.Node, docs, out, site, edition, mention string) (int, error) {
 	var parts []part
 	n := 0
 	save := func(file, md string) error {
@@ -67,7 +68,7 @@ func write(root *content.Node, docs, out, site, edition string) (int, error) {
 		// Numbered names follow the order of the book : 02-langage/07-interfaces.
 		num := len(parts) + 1
 		dir := fmt.Sprintf("%02d-%s", num, filepath.Base(p.Dir))
-		r := rubrique{Number: num, Title: p.Title, Edition: edition, Intro: p.Body,
+		r := rubrique{Number: num, Title: p.Title, Edition: edition, Mention: mention, Intro: p.Body,
 			URL: site + "docs/" + filepath.Base(p.Dir) + "/"}
 		pt := part{Number: num, Title: p.Title, File: dir + "/00-presentation"}
 		for _, c := range p.Children {
@@ -85,6 +86,7 @@ func write(root *content.Node, docs, out, site, edition string) (int, error) {
 				Title:   c.Title,
 				URL:     site + "docs/" + filepath.ToSlash(strings.TrimSuffix(rel, ".md")) + "/",
 				Edition: edition,
+				Mention: mention,
 			}
 			if err := save(filepath.Join(out, dir, name+".md"), deck(ch, c.Body)); err != nil {
 				return n, err
@@ -103,7 +105,7 @@ func write(root *content.Node, docs, out, site, edition string) (int, error) {
 		return n, err
 	}
 	defer f.Close()
-	return n, index.Execute(f, map[string]any{"Parts": parts, "Site": site, "Edition": edition})
+	return n, index.Execute(f, map[string]any{"Parts": parts, "Site": site, "Edition": edition, "Mention": mention})
 }
 
 var index = template.Must(template.New("index").Funcs(template.FuncMap{"romain": content.Romain}).Parse(`<!doctype html>
@@ -127,6 +129,7 @@ var index = template.Must(template.New("index").Funcs(template.FuncMap{"romain":
   header p { margin: 0; opacity: .9; }
   header a { color: #fff; }
   main { padding: 1rem 1rem 3rem; }
+  footer { max-width: 64rem; margin: 0 auto; padding: 0 1rem 2rem; color: var(--doux); font-size: .85rem; }
   h2 { color: var(--bleu-fonce); border-bottom: 3px solid var(--bleu); padding-bottom: .3rem; margin-top: 2.5rem; }
   @media (prefers-color-scheme: dark) { h2 { color: var(--bleu); } }
   ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: .75rem; }
@@ -157,6 +160,7 @@ var index = template.Must(template.New("index").Funcs(template.FuncMap{"romain":
 {{end}}</ul>
 </section>
 {{end}}</main>
-</body>
+{{with .Mention}}<footer>{{.}}</footer>
+{{end}}</body>
 </html>
 `))

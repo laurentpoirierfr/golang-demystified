@@ -267,3 +267,19 @@ func TestTableauTropHaut(t *testing.T) {
 		}
 	}
 }
+
+// The copyright and licence notice goes on the title slide only.
+func TestTitreMention(t *testing.T) {
+	ch := chapter{Part: "2. Le langage", Title: "Interfaces", Edition: "Go 1.27", Mention: "© 2024-2026 Auteur · licence CC BY-NC-ND 4.0"}
+	md := deck(ch, exemple)
+	if n := strings.Count(md, "© 2024-2026 Auteur"); n != 1 {
+		t.Fatalf("mention présente %d fois, attendue une fois sur la diapositive de titre", n)
+	}
+	titre, _, _ := strings.Cut(strings.SplitN(md, "\n---\n", 3)[1], "\n---\n")
+	if !strings.Contains(titre, "<small>© 2024-2026 Auteur · licence CC BY-NC-ND 4.0</small>") {
+		t.Fatalf("mention absente de la diapositive de titre :\n%s", titre)
+	}
+	if strings.Contains(deck(chapter{Title: "X", Edition: "Go 1.27"}, exemple), "<small>") {
+		t.Fatal("sans mention, la diapositive de titre ne doit rien ajouter")
+	}
+}
