@@ -3,6 +3,8 @@ QUARTO_DIR   := book/build/quarto
 BOOK_PDF     := book/golang-demystified.pdf
 AIDE_DIR     := book/build/aide-memoire
 AIDE_PDF     := book/aide-memoire-go.pdf
+# Copyright et licence, d'après site/hugo.yaml (sans la syntaxe des liens Markdown)
+MENTION      := ${shell sed -n -E 's/^copyright: "(.*)"$$/\1/p' site/hugo.yaml | sed -E 's/\[([^]]*)\]\([^)]*\)/\1/g'}
 # Podman rootless : keep-id conserve l'UID de l'utilisateur dans le conteneur.
 CONTAINER_USER := $(if $(shell docker --version 2>/dev/null | grep -i podman),--userns=keep-id,--user $(shell id -u):$(shell id -g))
 QUARTO = docker run --rm --volume "$(CURDIR):/data" --workdir /data/$(QUARTO_DIR) \
@@ -36,7 +38,7 @@ publication: site
 ## slides : un diaporama Marp par rubrique et par chapitre, en HTML et en PDF
 slides:
 	rm -rf $(SLIDES_DIR)
-	go run ./tools/mkslides -content site/content/docs -out $(SLIDES_DIR)/md
+	go run ./tools/mkslides -content site/content/docs -out $(SLIDES_DIR)/md -mention "$(MENTION)"
 	mkdir -p $(SLIDES_DIR)/md/polices
 	cp site/pdf/polices/SourceSans3-*.otf site/pdf/polices/Go-Mono.ttf site/pdf/polices/Go-Mono-Bold.ttf $(SLIDES_DIR)/md/polices/
 	$(MARP) --input-dir md --output site --allow-local-files --theme-set /theme/golang.css
@@ -69,6 +71,7 @@ aide-memoire:
 	rm -rf $(AIDE_DIR) && mkdir -p $(AIDE_DIR)
 	cp -r site/pdf/polices $(AIDE_DIR)/fonts
 	cp book/aide-memoire/aide-memoire.typ $(AIDE_DIR)/
+	printf '%s' "$(MENTION)" > $(AIDE_DIR)/mention.txt
 	# Le contenu du chapitre, sans son titre ni son introduction.
 	{ cat book/aide-memoire/entete.yml; sed '1,/^## /{/^## /!d}' $(QUARTO_DIR)/*-aide-memoire.qmd; } \
 		> $(AIDE_DIR)/aide-memoire-go.qmd
