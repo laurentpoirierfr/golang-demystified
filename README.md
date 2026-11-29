@@ -98,3 +98,12 @@ Le livre PDF et l'aide-mémoire sont composés en Source Serif 4 et Source Sans 
 (Adobe, SIL Open Font License) et en Go Mono (Bigelow & Holmes, licence BSD).
 Trois symboles absents de ces polices (★, ↳, ␣) viennent de DejaVu Sans
 (licence Bitstream Vera). Les licences sont dans `site/pdf/polices/`.
+
+## Licence
+
+© 2024-2026 Laurent Poirier. Le livre (textes, schémas, site, PDF, aide-mémoire,
+diapositives) est sous licence
+[CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.fr) :
+lecture et partage libres en citant l'auteur, mais **aucun usage commercial ni
+version modifiée sans autorisation de l'auteur**. Le code est sous licence MIT.
+Détails dans [`LICENSE.md`](LICENSE.md).
