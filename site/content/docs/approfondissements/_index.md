@@ -58,3 +58,10 @@ peut aussi se lire seul.
 - **V.17** [WebAssembly et TinyGo](webassembly-tinygo/) : le même code dans le
   navigateur, dans un greffon et sur un microcontrôleur.
 - **V.18** [Go et l'IA](go-ia/) : modèles de langage, outils et serveur MCP.
+
+**Documenter et interroger une API**
+
+- **V.19** [Documenter une API](stoplight/) : Stoplight autour de l'API Huma,
+  Elements pour la lire, Spectral pour la vérifier, Prism pour la simuler.
+- **V.20** [GraphQL](graphql/) : gqlgen sur des requêtes sqlc, le problème N+1
+  mesuré et résolu par des dataloaders, abonnements et protections.

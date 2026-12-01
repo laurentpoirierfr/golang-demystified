@@ -1,0 +1,32 @@
+# Configuration de gqlgen : go generate ./... (voir generate.go).
+schema:
+  - schema.graphqls
+
+# Le code généré : l'exécution du schéma, et les types sans équivalent dans
+# le domaine (ici, l'entrée NouvelleTache).
+exec:
+  filename: graph/generated.go
+  package: graph
+model:
+  filename: graph/model/modeles.go
+  package: model
+
+# Les resolvers, un fichier par schéma ; gqlgen y ajoute les méthodes
+# manquantes et garde le code déjà écrit.
+resolver:
+  layout: follow-schema
+  dir: graph
+  package: graph
+
+# Les types GraphQL sont les types que sqlc génère depuis le schéma SQL : pas
+# de copie entre les couches. Les champs sans colonne correspondante
+# (Projet.taches, Tache.projet) deviennent des resolvers. Le type ID est lu et
+# écrit par le package identifiant, en int64 comme les clés SQL.
+models:
+  ID:
+    model:
+      - github.com/laurentpoirierfr/golang-demystified/examples/approfondissements/graphql/internal/identifiant.ID
+  Projet:
+    model: github.com/laurentpoirierfr/golang-demystified/examples/approfondissements/graphql/internal/db.Projet
+  Tache:
+    model: github.com/laurentpoirierfr/golang-demystified/examples/approfondissements/graphql/internal/db.Tache

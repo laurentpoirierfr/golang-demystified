@@ -1,7 +1,10 @@
 package webhuma
 
 import (
+	"bytes"
+	"flag"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 
@@ -87,5 +90,58 @@ func TestContratEtDocumentation(t *testing.T) {
 		if rec.Code != 200 || !strings.Contains(rec.Body.String(), attendu) {
 			t.Errorf("%s : %d, %q absent", chemin, rec.Code, attendu)
 		}
+	}
+}
+
+// -update réécrit le contrat exporté : go test ./internal/webhuma -update
+var miseAJour = flag.Bool("update", false, "réécrit openapi-huma.yaml d'après le code")
+
+// TestContratExporte vérifie que le contrat versionné, openapi-huma.yaml,
+// est celui que le code produit. C'est ce fichier que lisent Spectral, Prism
+// et Stoplight : un changement du code sans mise à jour du fichier échoue ici.
+func TestContratExporte(t *testing.T) {
+	y, err := Contrat().YAML()
+	if err != nil {
+		t.Fatal(err)
+	}
+	const fichier = "../../openapi-huma.yaml"
+	if *miseAJour {
+		if err := os.WriteFile(fichier, y, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	versionne, err := os.ReadFile(fichier)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(versionne, y) {
+		t.Errorf("%s n'est plus à jour : go test ./internal/webhuma -update", fichier)
+	}
+}
+
+// TestDocumentation vérifie la page Stoplight Elements et sa politique de
+// sécurité.
+func TestDocumentation(t *testing.T) {
+	rec := httptest.NewRecorder()
+	Documentation(Elements{Titre: "Essai", Contrat: "/openapi.yaml", Disposition: "stacked", SansEssai: true}).
+		ServeHTTP(rec, httptest.NewRequest("GET", "/docs", nil))
+	page := rec.Body.String()
+	for _, attendu := range []string{
+		`apiDescriptionUrl="/openapi.yaml"`,
+		`layout="stacked"`,
+		`hideTryIt="true"`,
+		"@stoplight/elements@" + elementsVersion + "/web-components.min.js",
+		`integrity="` + elementsScriptSRI + `"`,
+	} {
+		if !strings.Contains(page, attendu) {
+			t.Errorf("%q absent de la page", attendu)
+		}
+	}
+	if strings.Contains(page, "hideSchemas") {
+		t.Error("hideSchemas ne devrait apparaître que s'il est demandé")
+	}
+	csp := rec.Header().Get("Content-Security-Policy")
+	if !strings.Contains(csp, "default-src 'none'") || !strings.Contains(csp, "connect-src 'self'") {
+		t.Errorf("politique de sécurité incomplète : %s", csp)
 	}
 }

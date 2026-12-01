@@ -95,6 +95,8 @@ les approfondissements, les exercices et les annexes peuvent se lire séparémen
 - **V.16** [Kubernetes](docs/approfondissements/kubernetes/) : une ressource personnalisée et sa boucle de réconciliation.
 - **V.17** [WebAssembly et TinyGo](docs/approfondissements/webassembly-tinygo/) : Go dans le navigateur, en greffon côté serveur et sur microcontrôleur.
 - **V.18** [Go et l'IA](docs/approfondissements/go-ia/) : modèles de langage, outils, un serveur MCP, et la sécurité face à un modèle.
+- **V.19** [Documenter une API](docs/approfondissements/stoplight/) : Elements pour lire le contrat d'une API Huma, Spectral pour le vérifier, Prism pour la simuler.
+- **V.20** [GraphQL](docs/approfondissements/graphql/) : un schéma GraphQL servi par gqlgen sur des requêtes sqlc, le problème N+1 mesuré et résolu, abonnements et protections.
 
 ### Partie VI — Exercices corrigés
 

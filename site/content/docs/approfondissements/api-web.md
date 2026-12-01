@@ -575,7 +575,8 @@ Enregistre(api, s)
 
 Huma **déduit** le contrat OpenAPI 3.1 de ces types, et le sert avec la
 documentation, sans configuration : `/openapi.yaml`, `/openapi.json` et
-`/docs`. Extrait du contrat produit :
+`/docs` (Stoplight Elements ; le chapitre [Documenter une API](../stoplight/)
+complète ce contrat et vérifie ses règles). Extrait du contrat produit :
 
 ```yaml
 CreeEntreeBody:

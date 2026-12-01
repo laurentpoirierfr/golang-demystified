@@ -1,0 +1,59 @@
+"""
+Un projet regroupe des tâches.
+"""
+type Projet {
+  id: ID!
+  nom: String!
+  """
+  Les tâches du projet ; « faites » filtre sur leur état.
+  """
+  taches(faites: Boolean): [Tache!]!
+}
+
+"""
+Une tâche, toujours rattachée à un projet.
+"""
+type Tache {
+  id: ID!
+  titre: String!
+  faite: Boolean!
+  projet: Projet!
+}
+
+type Query {
+  """
+  Tous les projets.
+  """
+  projets: [Projet!]!
+  """
+  Un projet, ou null s'il n'existe pas.
+  """
+  projet(id: ID!): Projet
+  """
+  Une tâche, ou null si elle n'existe pas.
+  """
+  tache(id: ID!): Tache
+}
+
+input NouvelleTache {
+  projetId: ID!
+  titre: String!
+}
+
+type Mutation {
+  """
+  Crée une tâche dans un projet existant.
+  """
+  creeTache(entree: NouvelleTache!): Tache!
+  """
+  Marque une tâche comme faite, et prévient les abonnés.
+  """
+  termineTache(id: ID!): Tache!
+}
+
+type Subscription {
+  """
+  Chaque tâche terminée, éventuellement limitée à un projet.
+  """
+  tacheTerminee(projetId: ID): Tache!
+}
