@@ -109,3 +109,7 @@ jobs:
             echo "::error::Le code généré n'est pas à jour : lancez « make generate » et versionnez le résultat."
             exit 1
           fi
+
+      # Le contrat exporté de l'API Huma, vérifié par Spectral (chapitre V.19).
+      - name: Contrat de l'API Huma (Spectral)
+        run: make api-lint

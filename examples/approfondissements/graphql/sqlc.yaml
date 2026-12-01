@@ -1,0 +1,25 @@
+# Configuration de sqlc : https://docs.sqlc.dev/en/latest/reference/config.html
+# Les types générés (db.Projet, db.Tache) sont aussi les types GraphQL : voir
+# gqlgen.yml.
+#
+# Les requêtes (internal/db/requetes.sql) n'ont pas de commentaires : le moteur
+# SQLite de sqlc 1.31 décale ses positions après un caractère accentué, et
+# rejette alors les requêtes suivantes. ProjetsParID et TachesDesProjets lisent
+# plusieurs identifiants en une requête, pour les dataloaders : sqlc.slice
+# développe la liste en WHERE id IN (?, ?, …).
+version: "2"
+sql:
+  - engine: "sqlite"
+    schema: "internal/db/schema.sql"
+    queries: "internal/db/requetes.sql"
+    gen:
+      go:
+        package: "db"
+        out: "internal/db"
+        emit_empty_slices: true
+        output_db_file_name: "db.gen.go"
+        output_models_file_name: "modeles.gen.go"
+        output_files_suffix: ".gen"
+        # sqlc met le nom de la table au singulier à l'anglaise : taches → Tach.
+        rename:
+          tach: "Tache"

@@ -1,0 +1,35 @@
+# Règles de Spectral (Stoplight) pour le contrat de l'API Huma
+# (openapi-huma.yaml). Les règles « spectral:oas » vérifient un contrat
+# OpenAPI bien formé et complet ; celles qui suivent sont propres au projet.
+#
+#   make api-lint
+extends: ["spectral:oas"]
+
+rules:
+  operation-id-kebab-case:
+    description: Les operationId sont en kebab-case (cree-tache).
+    message: "« {{value}} » n'est pas en kebab-case."
+    severity: error
+    given: "$.paths[*][*].operationId"
+    then:
+      function: pattern
+      functionOptions:
+        match: "^[a-z]+(-[a-z]+)*$"
+
+  erreurs-problem-json:
+    description: Les erreurs suivent la RFC 9457 (application/problem+json).
+    message: "La réponse {{property}} n'est pas en application/problem+json."
+    severity: error
+    given: "$.paths[*][*].responses[?(@property.match(/^(4|5|default)/))]"
+    then:
+      field: "content.application/problem+json"
+      function: truthy
+
+  proprietes-documentees:
+    description: Chaque propriété d'un schéma porte une description (balise doc de Huma).
+    message: "{{path}} n'a pas de description."
+    severity: warn
+    given: "$.components.schemas[*].properties[*]"
+    then:
+      field: description
+      function: truthy

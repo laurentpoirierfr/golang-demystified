@@ -90,6 +90,8 @@ eux.
 - **V.16** [Kubernetes](approfondissements/kubernetes/)
 - **V.17** [WebAssembly et TinyGo](approfondissements/webassembly-tinygo/)
 - **V.18** [Go et l'IA](approfondissements/go-ia/)
+- **V.19** [Documenter une API](approfondissements/stoplight/)
+- **V.20** [GraphQL](approfondissements/graphql/)
 
 **[Partie VI — Exercices corrigés](exercices/)**
 

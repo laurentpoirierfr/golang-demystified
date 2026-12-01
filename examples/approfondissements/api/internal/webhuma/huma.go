@@ -70,7 +70,7 @@ type (
 
 	SanteSortie struct {
 		Body struct {
-			Statut string `json:"statut" enum:"ok,indisponible"`
+			Statut string `json:"statut" enum:"ok,indisponible" doc:"État du service"`
 		}
 	}
 )
@@ -80,6 +80,7 @@ func Enregistre(api huma.API, s Store) {
 	huma.Register(api, huma.Operation{
 		OperationID: "liste-taches", Method: http.MethodGet, Path: "/taches",
 		Summary: "Liste les tâches", Tags: []string{"taches"},
+		Description: "Renvoie toutes les tâches, de la plus ancienne à la plus récente.",
 	}, func(ctx context.Context, _ *struct{}) (*ListeSortie, error) {
 		taches, err := s.Liste(ctx)
 		if err != nil {
@@ -95,6 +96,8 @@ func Enregistre(api huma.API, s Store) {
 	huma.Register(api, huma.Operation{
 		OperationID: "cree-tache", Method: http.MethodPost, Path: "/taches",
 		Summary: "Crée une tâche", Tags: []string{"taches"},
+		Description: "Crée une tâche à faire. Les espaces autour du titre sont retirés ; " +
+			"un titre vide ou blanc est refusé. L'en-tête `Location` donne l'adresse de la tâche créée.",
 		DefaultStatus: http.StatusCreated,
 	}, func(ctx context.Context, e *CreeEntree) (*TacheSortie, error) {
 		titre, err := tache.ValideTitre(e.Body.Titre) // règle métier : pas de titre blanc
@@ -111,6 +114,8 @@ func Enregistre(api huma.API, s Store) {
 	huma.Register(api, huma.Operation{
 		OperationID: "detail-tache", Method: http.MethodGet, Path: "/taches/{id}",
 		Summary: "Détail d'une tâche", Tags: []string{"taches"},
+		Description: "Renvoie une tâche, ou une erreur 404 si elle n'existe pas.",
+		Errors:      []int{http.StatusNotFound},
 	}, func(ctx context.Context, e *IDEntree) (*TacheSortie, error) {
 		t, err := s.Trouve(ctx, e.ID)
 		if err != nil {
@@ -122,6 +127,8 @@ func Enregistre(api huma.API, s Store) {
 	huma.Register(api, huma.Operation{
 		OperationID: "modifie-tache", Method: http.MethodPatch, Path: "/taches/{id}",
 		Summary: "Marque une tâche comme faite, ou non", Tags: []string{"taches"},
+		Description: "Change l'état d'une tâche. Le champ `faite` est obligatoire.",
+		Errors:      []int{http.StatusNotFound},
 	}, func(ctx context.Context, e *ModifieEntree) (*TacheSortie, error) {
 		t, err := s.MarqueFaite(ctx, e.ID, e.Body.Faite)
 		if err != nil {
@@ -133,6 +140,8 @@ func Enregistre(api huma.API, s Store) {
 	huma.Register(api, huma.Operation{
 		OperationID: "supprime-tache", Method: http.MethodDelete, Path: "/taches/{id}",
 		Summary: "Supprime une tâche", Tags: []string{"taches"},
+		Description:   "Supprime une tâche, ou renvoie une erreur 404 si elle n'existe pas.",
+		Errors:        []int{http.StatusNotFound},
 		DefaultStatus: http.StatusNoContent,
 	}, func(ctx context.Context, e *IDEntree) (*struct{}, error) {
 		return nil, erreur(s.Supprime(ctx, e.ID))
@@ -141,6 +150,8 @@ func Enregistre(api huma.API, s Store) {
 	huma.Register(api, huma.Operation{
 		OperationID: "sante", Method: http.MethodGet, Path: "/sante",
 		Summary: "Contrôle de santé", Tags: []string{"exploitation"},
+		Description: "Vérifie que la base répond. Destiné aux sondes de l'orchestrateur.",
+		Errors:      []int{http.StatusServiceUnavailable},
 	}, func(ctx context.Context, _ *struct{}) (*SanteSortie, error) {
 		if err := s.Ping(ctx); err != nil {
 			return nil, huma.Error503ServiceUnavailable("base indisponible")
@@ -167,12 +178,25 @@ func erreur(err error) error {
 }
 
 // Routes crée le handler complet. Huma sert aussi le contrat
-// (/openapi.json, /openapi.yaml) et la documentation interactive (/docs).
+// (/openapi.json, /openapi.yaml) ; la documentation interactive (/docs) est
+// une page Stoplight Elements (voir Documentation).
 func Routes(s Store) http.Handler {
 	mux := http.NewServeMux()
-	config := huma.DefaultConfig("API des tâches (Huma)", "1.0.0")
-	config.Info.Description = "La même API que celle générée par oapi-codegen, écrite avec Huma."
-	api := humago.New(mux, config)
+	api := humago.New(mux, Config())
 	Enregistre(api, s)
+	mux.Handle("GET /docs", Documentation(Elements{
+		Titre:       "API des tâches",
+		Contrat:     "/openapi.yaml",
+		Disposition: "sidebar",
+	}))
 	return mux
+}
+
+// Contrat renvoie le contrat OpenAPI de l'API, sans la servir : il sert à
+// l'exporter dans un fichier, pour les outils qui le lisent (Spectral, Prism,
+// Stoplight). Les handlers ne sont pas appelés : aucun store n'est nécessaire.
+func Contrat() *huma.OpenAPI {
+	api := humago.New(http.NewServeMux(), Config())
+	Enregistre(api, nil)
+	return api.OpenAPI()
 }

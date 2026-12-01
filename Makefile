@@ -21,7 +21,7 @@ MARP = docker run --rm $(MARP_USERNS) -e MARP_USER="$(shell id -u):$(shell id -g
 	--volume "$(CURDIR)/site/pdf/polices:/home/marp/.fonts:ro" \
 	$(MARP_IMAGE)
 
-.PHONY: all site publication serve book aide-memoire pdf slides slides-verif check vuln lint test-integration sqlc buf wasm wasm-tinygo rust-et-go numerote generate clean
+.PHONY: all site publication serve book aide-memoire pdf slides slides-verif check vuln lint api-lint api-mock test-integration sqlc buf wasm wasm-tinygo rust-et-go numerote generate clean
 
 all: check book slides publication
 
@@ -63,6 +63,23 @@ serve:
 book:
 	site/pdf/construit.sh $(BOOK_PDF)
 	$(MAKE) aide-memoire
+
+## api-lint : vérifie le contrat de l'API Huma (openapi-huma.yaml) avec Spectral,
+## selon les règles de examples/approfondissements/api/.spectral.yaml (V.19).
+## Un avertissement suffit à échouer.
+API_DIR        := examples/approfondissements/api
+SPECTRAL_IMAGE := docker.io/stoplight/spectral:6.15.0
+PRISM_IMAGE    := docker.io/stoplight/prism:5.14.2
+
+api-lint:
+	docker run --rm --volume "$(CURDIR)/$(API_DIR):/tmp/w:ro" --workdir /tmp/w \
+		$(SPECTRAL_IMAGE) lint --fail-severity warn openapi-huma.yaml
+
+## api-mock : simule l'API Huma d'après son seul contrat, avec Prism, sur
+## http://localhost:4010 (Ctrl+C pour arrêter).
+api-mock:
+	docker run --rm --init -p 4010:4010 --volume "$(CURDIR)/$(API_DIR):/tmp/w:ro" \
+		$(PRISM_IMAGE) mock -h 0.0.0.0 /tmp/w/openapi-huma.yaml
 
 ## aide-memoire : le PDF séparé de l'aide-mémoire (annexe), en deux colonnes
 aide-memoire:
@@ -111,8 +128,10 @@ test-integration:
 ## sqlc : régénère le code d'accès aux données de l'exemple « catalogue »
 SQLC_IMAGE := docker.io/sqlc/sqlc:1.31.1
 sqlc:
-	docker run --rm --volume "$(CURDIR)/examples/approfondissements/catalogue:/src" --workdir /src \
-		$(CONTAINER_USER) $(SQLC_IMAGE) generate
+	for d in catalogue graphql; do \
+		docker run --rm --volume "$(CURDIR)/examples/approfondissements/$$d:/src" --workdir /src \
+			$(CONTAINER_USER) $(SQLC_IMAGE) generate || exit 1; \
+	done
 
 ## buf : vérifie le contrat Protobuf et régénère le code gRPC/Connect
 BUF_IMAGE := docker.io/bufbuild/buf:1.75.0

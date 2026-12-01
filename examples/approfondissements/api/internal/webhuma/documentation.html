@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Titre}}</title>
+  <link rel="stylesheet" href="https://unpkg.com/@stoplight/elements@{{.Version}}/styles.min.css" integrity="{{.StyleSRI}}" crossorigin>
+  <script src="https://unpkg.com/@stoplight/elements@{{.Version}}/web-components.min.js" integrity="{{.ScriptSRI}}" crossorigin></script>
+</head>
+<body style="height: 100vh; margin: 0">
+  <elements-api
+    apiDescriptionUrl="{{.Contrat}}"
+    router="hash"
+    layout="{{.Disposition}}"
+    {{- with .Logo}} logo="{{.}}"{{end}}
+    {{- if .SansEssai}} hideTryIt="true"{{end}}
+    {{- if .SansSchemas}} hideSchemas="true"{{end}}
+    {{- if .SansExport}} hideExport="true"{{end}}
+    {{- if .EssaiAvecCookies}} tryItCredentialsPolicy="same-origin"{{end}}
+  ></elements-api>
+</body>
+</html>
