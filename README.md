@@ -92,6 +92,13 @@ Testcontainers, et code généré à jour. Chaque push sur `main` construit le l
 les diapositives et le site, publie le site sur GitHub Pages et, pour un tag, crée la release
 GitHub avec les PDF. Ces fichiers générés ne sont pas versionnés.
 
+## Soutenir
+
+Ce livre est gratuit. S'il vous a été utile, vous pouvez offrir un café à
+l'auteur : <https://buymeacoffee.com/laurentpoirierfr>.
+
+<a href="https://buymeacoffee.com/laurentpoirierfr"><img src="site/static/soutenir/bmc_qr.png" alt="QR code vers buymeacoffee.com/laurentpoirierfr" width="160"></a>
+
 ## Licences des polices
 
 Le livre PDF et l'aide-mémoire sont composés en Source Serif 4 et Source Sans 3
